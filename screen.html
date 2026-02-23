@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>LED SCREEN</title>
+<script src="/socket.io/socket.io.js"></script>
+
+<style>
+body {
+  margin: 0;
+  background: #f4f6fb;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.9);
+  opacity: 0;
+}
+
+#card {
+  background: white;
+  padding: 60px 100px;
+  border-radius: 30px;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.15);
+  transform: scale(0.6);
+}
+
+.name {
+  font-size: 64px;
+  font-weight: bold;
+}
+
+.group {
+  margin-top: 20px;
+  font-size: 36px;
+  padding: 15px 40px;
+  border-radius: 40px;
+  color: white;
+}
+
+.group-1 { background: #2b6cff; }
+.group-2 { background: #ff3b3b; }
+.group-3 { background: #2ecc71; }
+
+.show {
+  animation: fadeIn 0.3s forwards;
+}
+
+.pop {
+  animation: pop 0.6s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes pop {
+  to { transform: scale(1); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="overlay">
+  <div id="card">
+    <div class="name" id="name"></div>
+    <div class="group" id="group"></div>
+  </div>
+</div>
+
+<script>
+const socket = io();
+const overlay = document.getElementById("overlay");
+const nameEl = document.getElementById("name");
+const groupEl = document.getElementById("group");
+
+socket.on("activated", p => {
+  nameEl.textContent = p.name;
+  groupEl.textContent = "ГРУППА " + p.group;
+  groupEl.className = "group group-" + p.group;
+
+  overlay.className = "show";
+  overlay.firstElementChild.className = "pop";
+
+  setTimeout(() => {
+    overlay.className = "";
+    overlay.firstElementChild.className = "";
+  }, 1800);
+});
+</script>
+
+</body>
+</html>
